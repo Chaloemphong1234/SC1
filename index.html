@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart College Insight</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Thai Font -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Export PDF libs -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <link rel="stylesheet" href="./assets/css/theme.css">
+</head>
+
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge"><span class="brand-glyph"></span></div>
+      <div class="brand-text">
+        <div class="brand-title">Smart College Insight</div>
+        <div class="brand-sub">Student · Teacher/Admin</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span id="whoamiPill" class="pill">Guest</span>
+      <button class="btn btn-sm ghost" id="btnGoLogin">Login</button>
+
+      <!-- Export PDF -->
+      <button class="btn btn-sm primary hidden" id="btnExportPDF">
+        Export PDF
+      </button>
+
+      <button class="btn btn-sm ghost hidden" id="btnLogout">Logout</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="section-title">Navigation</div>
+
+      <nav class="nav" id="navMain">
+        <button class="nav-btn active" data-page="login">
+          <span>เข้าสู่ระบบ</span><span class="pill">Start</span>
+        </button>
+
+        <div class="nav-group-label">Student</div>
+        <button class="nav-btn" data-page="student-attendance">
+          <span>เช็คมาเรียนของฉัน</span><span class="pill">Student</span>
+        </button>
+        <button class="nav-btn" data-page="student-borrow">
+          <span>การยืมของของฉัน</span><span class="pill">Student</span>
+        </button>
+
+        <div class="divider"></div>
+
+        <div class="nav-group-label">Teacher / Admin</div>
+        <button class="nav-btn" data-page="admin-overview">
+          <span>ภาพรวม 4 ระบบ</span><span class="pill">Admin</span>
+        </button>
+        <button class="nav-btn" data-page="admin-borrow">
+          <span>แดชบอร์ดยืม-คืน</span><span class="pill">Admin</span>
+        </button>
+        <button class="nav-btn" data-page="admin-attendance">
+          <span>แดชบอร์ดการเช็กชื่อ</span><span class="pill">Admin</span>
+        </button>
+        <button class="nav-btn" data-page="admin-satisfaction">
+          <span>แดชบอร์ดความพึงพอใจ</span><span class="pill">Admin</span>
+        </button>
+        <button class="nav-btn" data-page="admin-complaints">
+          <span>แดชบอร์ดร้องเรียน</span><span class="pill">Admin</span>
+        </button>
+        <button class="nav-btn" data-page="admin-combined">
+          <span>แดชบอร์ดรวม</span><span class="pill">Admin</span>
+        </button>
+
+        <div class="divider"></div>
+
+        <div class="nav-group-label">About</div>
+        <button class="nav-btn" data-page="credits">
+          <span>คณะผู้จัดทำ</span><span class="pill">Info</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- LOGIN -->
+      <section class="page" data-page="login">
+        <div class="card hero-card">
+          <div class="eyebrow">Role Select</div>
+          <h1 class="hero-title">เข้าสู่ระบบ</h1>
+          <p class="hero-sub muted">
+            เลือกโหมดการใช้งานนักเรียนหรือครู/แอดมิน
+          </p>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-6">
+              <div class="login-panel">
+                <div class="panel-head">
+                  <span class="badge badge-student"></span>
+                  <h3>โหมดนักเรียน</h3>
+                </div>
+                <label>รหัส/ไอดีนักเรียน</label>
+                <input id="loginStudentId" placeholder="เช่น S1001" />
+                <div class="right mt-10">
+                  <button class="btn success" id="btnLoginStudent">Login Student</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="login-panel">
+                <div class="panel-head">
+                  <span class="badge badge-admin"></span>
+                  <h3>โหมดครู/แอดมิน</h3>
+                </div>
+                <label>รหัสผ่านแอดมิน (เดโม)</label>
+                <input id="loginAdminPass" type="password" placeholder="admin123" />
+                <div class="right mt-10">
+                  <button class="btn primary" id="btnLoginAdmin">Login Teacher</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENT: ATTENDANCE -->
+      <section class="page hidden" data-page="student-attendance">
+        <div class="card">
+          <div class="row">
+            <div class="col-8">
+              <h2 class="page-title">เช็คมาเรียนของฉัน</h2>
+              <div class="muted" id="studentHelloAtt">-</div>
+            </div>
+            <div class="col-4 right">
+              <span class="chip">Source: attendance.json</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-4">
+              <div class="kpi kpi-sm">
+                <div class="label">รายการทั้งหมดของฉัน</div>
+                <div class="value"><span id="kpiMyAttAll">0</span><span class="unit">ครั้ง</span></div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="kpi kpi-sm">
+                <div class="label">มาเรียน</div>
+                <div class="value"><span id="kpiMyAttPresent">0</span><span class="unit">ครั้ง</span></div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="kpi kpi-sm">
+                <div class="label">ขาดเรียน/มาสาย</div>
+                <div class="value"><span id="kpiMyAttRisk">0</span><span class="unit">ครั้ง</span></div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="card-flat">
+                <div class="mini-head">
+                  <h3>สถานะการเข้าเรียนของฉัน</h3>
+                  <span class="chip">Distribution</span>
+                </div>
+                <div class="chart-box sm">
+                  <canvas id="chartMyAttStatus"></canvas>
+                </div>
+                <div class="table-source">อ้างอิงจาก <b>attendance.json</b></div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <h3 class="section-h">ตารางประวัติ</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>วันที่</th>
+                      <th>เวลา</th>
+                      <th>แผนก</th>
+                      <th>สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbMyAttendance"></tbody>
+                </table>
+              </div>
+              <div class="table-source">อ้างอิงจาก <b>attendance.json</b></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENT: BORROW -->
+      <section class="page hidden" data-page="student-borrow">
+        <div class="card">
+          <div class="row">
+            <div class="col-8">
+              <h2 class="page-title">การยืมของของฉัน</h2>
+              <div class="muted" id="studentHelloBorrow">-</div>
+            </div>
+            <div class="col-4 right">
+              <span class="chip">Source: borrow.json</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-4">
+              <div class="kpi kpi-sm">
+                <div class="label">รายการยืมของฉัน</div>
+                <div class="value"><span id="kpiMyBorrowAll">0</span><span class="unit">รายการ</span></div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="kpi kpi-sm">
+                <div class="label">ยังไม่คืน</div>
+                <div class="value"><span id="kpiMyBorrowNotReturn">0</span><span class="unit">รายการ</span></div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="kpi kpi-sm">
+                <div class="label">คืนล่าช้า/สูญหาย</div>
+                <div class="value"><span id="kpiMyBorrowRisk">0</span><span class="unit">รายการ</span></div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="card-flat">
+                <div class="mini-head">
+                  <h3>สัดส่วนสถานะการยืมของฉัน</h3>
+                  <span class="chip">Status</span>
+                </div>
+                <div class="chart-box sm">
+                  <canvas id="chartMyBorrowStatus"></canvas>
+                </div>
+                <div class="table-source">อ้างอิงจาก <b>borrow.json</b></div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <h3 class="section-h">ตารางรายการยืมของฉัน</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>อุปกรณ์</th>
+                      <th>แผนกที่ยืม</th>
+                      <th>จำนวน</th>
+                      <th>สถานะการคืน</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbMyBorrow"></tbody>
+                </table>
+              </div>
+              <div class="table-source">อ้างอิงจาก <b>borrow.json</b></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: OVERVIEW -->
+      <section class="page hidden" data-page="admin-overview">
+        <div class="card">
+          <div class="row">
+            <div class="col-8">
+              <h2 class="page-title">ภาพรวมข้อมูลทั้ง 4 ไฟล์</h2>
+              <div class="muted">สรุปจำนวนแถวของแต่ละระบบ</div>
+            </div>
+            <div class="col-4 right">
+              <span class="chip">Sources: 4 JSON</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-3">
+              <div class="kpi kpi-sm">
+                <div class="label">Borrow</div>
+                <div class="value"><span id="kpiBorrowRows">0</span><span class="unit">records</span></div>
+              </div>
+              <div class="table-source">borrow.json</div>
+            </div>
+
+            <div class="col-3">
+              <div class="kpi kpi-sm">
+                <div class="label">Attendance</div>
+                <div class="value"><span id="kpiAttRows">0</span><span class="unit">records</span></div>
+              </div>
+              <div class="table-source">attendance.json</div>
+            </div>
+
+            <div class="col-3">
+              <div class="kpi kpi-sm">
+                <div class="label">Satisfaction</div>
+                <div class="value"><span id="kpiSatRows">0</span><span class="unit">records</span></div>
+              </div>
+              <div class="table-source">satisfaction.json</div>
+            </div>
+
+            <div class="col-3">
+              <div class="kpi kpi-sm">
+                <div class="label">Complaints</div>
+                <div class="value"><span id="kpiComRows">0</span><span class="unit">records</span></div>
+              </div>
+              <div class="table-source">complaints.json</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: BORROW -->
+      <section class="page hidden" data-page="admin-borrow">
+        <div class="card">
+          <div class="row">
+            <div class="col-8">
+              <h2 class="page-title">แดชบอร์ดยืม-คืน</h2>
+              <div class="muted">อุปกรณ์ยอดนิยม · สถานะ · แผนกยืมสูง</div>
+            </div>
+            <div class="col-4 right">
+              <span class="chip">Source: borrow.json</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">รายการยืมทั้งหมด</div><div class="value"><span id="kpiBorrowAll">0</span><span class="unit">รายการ</span></div></div></div>
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">สูญหาย</div><div class="value"><span id="kpiBorrowLost">0</span><span class="unit">รายการ</span></div></div></div>
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">คืนล่าช้า</div><div class="value"><span id="kpiBorrowLate">0</span><span class="unit">รายการ</span></div></div></div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>Top อุปกรณ์ที่ยืมมากที่สุด</h3><span class="chip">Count</span></div>
+                <div class="chart-box sm"><canvas id="chartBorrowItems"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>อุปกรณ์</th><th>จำนวนครั้ง</th></tr></thead>
+                    <tbody id="tbBorrowTopItems"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">borrow.json</div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>สัดส่วนสถานะการคืน</h3><span class="chip">Status</span></div>
+                <div class="chart-box sm"><canvas id="chartBorrowStatus"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>สถานะ</th><th>จำนวน</th></tr></thead>
+                    <tbody id="tbBorrowStatusSum"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">borrow.json</div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="card-flat">
+                <div class="mini-head"><h3>แผนกที่ยืมมากที่สุด</h3><span class="chip">Department</span></div>
+                <div class="chart-box sm"><canvas id="chartBorrowDept"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>แผนก</th><th>จำนวนรายการ</th></tr></thead>
+                    <tbody id="tbBorrowTopDept"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">borrow.json</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: ATTENDANCE -->
+      <section class="page hidden" data-page="admin-attendance">
+        <div class="card">
+          <div class="row">
+            <div class="col-8">
+              <h2 class="page-title">แดชบอร์ดการเช็กชื่อ</h2>
+              <div class="muted">สถานะ · แผนกที่เสี่ยงสูง</div>
+            </div>
+            <div class="col-4 right">
+              <span class="chip">Source: attendance.json</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">รายการทั้งหมด</div><div class="value"><span id="kpiAttAll">0</span><span class="unit">ครั้ง</span></div></div></div>
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">ขาดเรียน</div><div class="value"><span id="kpiAttAbsent">0</span><span class="unit">ครั้ง</span></div></div></div>
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">มาสาย</div><div class="value"><span id="kpiAttLate">0</span><span class="unit">ครั้ง</span></div></div></div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>สัดส่วนสถานะการเข้าเรียน</h3><span class="chip">Status</span></div>
+                <div class="chart-box sm"><canvas id="chartAttStatus"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>สถานะ</th><th>จำนวน</th></tr></thead>
+                    <tbody id="tbAttStatusSum"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">attendance.json</div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>แผนกที่มี “ขาดเรียน+มาสาย” สูง</h3><span class="chip">Risk</span></div>
+                <div class="chart-box sm"><canvas id="chartAttDeptRisk"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>แผนก</th><th>จำนวนความเสี่ยง</th></tr></thead>
+                    <tbody id="tbAttDeptRiskTop"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">attendance.json</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: SATISFACTION -->
+      <section class="page hidden" data-page="admin-satisfaction">
+        <div class="card">
+          <div class="row">
+            <div class="col-8">
+              <h2 class="page-title">แดชบอร์ดความพึงพอใจ</h2>
+              <div class="muted">คะแนนเฉลี่ยรายแผนก · Top ความคิดเห็น</div>
+            </div>
+            <div class="col-4 right">
+              <span class="chip">Source: satisfaction.json</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">แบบสอบถามทั้งหมด</div><div class="value"><span id="kpiSatAll">0</span><span class="unit">รายการ</span></div></div></div>
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">คะแนนเฉลี่ยรวม</div><div class="value"><span id="kpiSatAvg">0</span><span class="unit">คะแนน</span></div></div></div>
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">ความคิดเห็นที่พบบ่อยสุด</div><div class="value"><span id="kpiSatTopIssue">-</span></div></div></div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>คะแนนเฉลี่ยรายแผนก</h3><span class="chip">Avg</span></div>
+                <div class="chart-box sm"><canvas id="chartSatDeptAvg"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>แผนก</th><th>คะแนนเฉลี่ย</th></tr></thead>
+                    <tbody id="tbSatDeptAvgTop"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">satisfaction.json</div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>Top ความคิดเห็นที่พบมาก</h3><span class="chip">Freq</span></div>
+                <div class="chart-box sm"><canvas id="chartSatComments"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>ความคิดเห็น</th><th>จำนวน</th></tr></thead>
+                    <tbody id="tbSatCommentTop"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">satisfaction.json</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: COMPLAINTS -->
+      <section class="page hidden" data-page="admin-complaints">
+        <div class="card">
+          <div class="row">
+            <div class="col-8">
+              <h2 class="page-title">แดชบอร์ดร้องเรียน</h2>
+              <div class="muted">ปัญหายอดฮิต · สถานะเคส · แผนกที่มีเคสสูง</div>
+            </div>
+            <div class="col-4 right">
+              <span class="chip">Source: complaints.json</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">เคสทั้งหมด</div><div class="value"><span id="kpiComAll">0</span><span class="unit">เคส</span></div></div></div>
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">เปิดเคส</div><div class="value"><span id="kpiComOpen">0</span><span class="unit">เคส</span></div></div></div>
+            <div class="col-4"><div class="kpi kpi-sm"><div class="label">ปิดเคสแล้ว</div><div class="value"><span id="kpiComClosed">0</span><span class="unit">เคส</span></div></div></div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>Top ประเภทปัญหา</h3><span class="chip">Problem</span></div>
+                <div class="chart-box sm"><canvas id="chartComProblem"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>ปัญหา</th><th>จำนวน</th></tr></thead>
+                    <tbody id="tbComProblemTop"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">complaints.json</div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>สัดส่วนสถานะเคส</h3><span class="chip">Status</span></div>
+                <div class="chart-box sm"><canvas id="chartComStatus"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>สถานะ</th><th>จำนวน</th></tr></thead>
+                    <tbody id="tbComStatusSum"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">complaints.json</div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="card-flat">
+                <div class="mini-head"><h3>แผนกที่มีเคสร้องเรียนมากที่สุด</h3><span class="chip">Department</span></div>
+                <div class="chart-box sm"><canvas id="chartComDept"></canvas></div>
+                <div class="table-wrap compact">
+                  <table>
+                    <thead><tr><th>#</th><th>แผนก</th><th>จำนวนเคส</th></tr></thead>
+                    <tbody id="tbComDeptTop"></tbody>
+                  </table>
+                </div>
+                <div class="table-source">complaints.json</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: COMBINED -->
+      <section class="page hidden" data-page="admin-combined">
+        <div class="card">
+          <div class="row">
+            <div class="col-8">
+              <h2 class="page-title">แดชบอร์ดรวม</h2>
+              <div class="muted">สรุปย่อของ 4 ระบบในหน้าเดียว พร้อมกราฟย่อ</div>
+            </div>
+            <div class="col-4 right">
+              <span class="chip">Sources: 4 JSON</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-3"><div class="kpi kpi-sm"><div class="label">Borrow Records</div><div class="value"><span id="kpiC_Borrow">0</span><span class="unit">รายการ</span></div></div><div class="table-source">borrow.json</div></div>
+            <div class="col-3"><div class="kpi kpi-sm"><div class="label">Attendance Records</div><div class="value"><span id="kpiC_Att">0</span><span class="unit">ครั้ง</span></div></div><div class="table-source">attendance.json</div></div>
+            <div class="col-3"><div class="kpi kpi-sm"><div class="label">Avg Satisfaction</div><div class="value"><span id="kpiC_SatAvg">0</span><span class="unit">คะแนน</span></div></div><div class="table-source">satisfaction.json</div></div>
+            <div class="col-3"><div class="kpi kpi-sm"><div class="label">Complaint Cases</div><div class="value"><span id="kpiC_Com">0</span><span class="unit">เคส</span></div></div><div class="table-source">complaints.json</div></div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>Borrow · Top อุปกรณ์ที่ถูกยืมสูงสุด</h3><span class="chip">Borrow</span></div>
+                <div class="chart-box sm"><canvas id="chartC_BorrowItems"></canvas></div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>Attendance · สัดส่วนสถานะเข้าเรียน</h3><span class="chip">Attendance</span></div>
+                <div class="chart-box sm"><canvas id="chartC_AttStatus"></canvas></div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>Satisfaction · คะแนนเฉลี่ยรายแผนก</h3><span class="chip">Satisfaction</span></div>
+                <div class="chart-box sm"><canvas id="chartC_SatDept"></canvas></div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="card-flat">
+                <div class="mini-head"><h3>Complaints · Top ปัญหาร้องเรียน</h3><span class="chip">Complaints</span></div>
+                <div class="chart-box sm"><canvas id="chartC_ComProblems"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CREDITS -->
+      <section class="page hidden" data-page="credits">
+        <div class="card hero-card">
+          <div class="eyebrow">Team</div>
+          <h2 class="page-title">คณะผู้จัดทำ</h2>
+          <p class="muted">ระบบติดตามการเช็กชื่อและการยืม-คืนอุปกรณ์</p>
+        </div>
+
+        <div class="card compact-card">
+          <div class="row">
+            <div class="col-6">
+              <div class="profile-card">
+                <div class="profile-avatar">P</div>
+                <div>
+                  <div class="profile-name">นางสาวปรินทร แซ่เง่า</div>
+                  <div class="muted small">ผู้จัดทำโครงการ</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="profile-card">
+                <div class="profile-avatar">W</div>
+                <div>
+                  <div class="profile-name">นาย วุฒิพงศ์ นามรินทร์</div>
+                  <div class="muted small">ผู้จัดทำโครงการ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>
